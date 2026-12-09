@@ -1,3 +1,12 @@
 <Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="README.md" />
+  </Folder>
+  <Folder Name="/Solution Items/.github/">
+    <File Path="PULL_REQUEST_TEMPLATE.md" />
+  </Folder>
+  <Folder Name="/Solution Items/.github/workflows/">
+    <File Path="ci.yml" />
+  </Folder>
   <Project Path="WebApp/WebApp.csproj" />
 </Solution>
