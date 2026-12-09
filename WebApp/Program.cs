@@ -1,4 +1,7 @@
 using WebApp.Components;
+using WebApp.services;
+using WebApp.Services;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -6,7 +9,19 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
+builder.Services.AddSingleton<InsuranceStore>();
+builder.Services.AddSingleton<ClaimWorkflow>();
 var app = builder.Build();
+
+#if DEBUG
+using (var scope = app.Services.CreateScope())
+{
+    var store = scope.ServiceProvider.GetRequiredService<InsuranceStore>();
+    FakeDataSeeder seeder = new(store);
+    seeder.Seed();
+}
+#endif
+
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
