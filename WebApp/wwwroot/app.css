@@ -36,3 +36,260 @@ h1:focus {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
     text-align: start;
 }
+
+html,
+body {
+    margin: 0;
+    background: #f5f7fa;
+    color: #1f2933;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+a {
+    color: #2563eb;
+}
+
+h1 {
+    margin-top: 0;
+}
+
+.app-content {
+    max-width: 68rem;
+    margin: 0 auto;
+    padding: 2rem 1rem 4rem;
+}
+
+.page-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.muted {
+    color: #7b8794;
+}
+
+input,
+textarea,
+select {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 0.55rem 0.65rem;
+    border: 1px solid #cbd2d9;
+    border-radius: 6px;
+    background: #ffffff;
+    color: inherit;
+    font: inherit;
+}
+
+input[type="checkbox"] {
+    width: auto;
+}
+
+button {
+    font: inherit;
+}
+
+button.primary,
+button.secondary {
+    padding: 0.55rem 1rem;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+button.primary {
+    border: 0;
+    background: #2563eb;
+    color: #ffffff;
+}
+
+button.primary:hover {
+    background: #1d4ed8;
+}
+
+button.secondary {
+    border: 1px solid #cbd2d9;
+    background: #ffffff;
+    color: #1f2933;
+}
+
+button.secondary:hover {
+    background: #f0f4f8;
+}
+
+button.link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #2563eb;
+    cursor: pointer;
+}
+
+button.link.danger {
+    color: #c81e1e;
+}
+
+.actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.field.full {
+    grid-column: 1 / -1;
+}
+
+.field > span {
+    color: #3e4c59;
+}
+
+.error-list {
+    margin: 1rem 0 0;
+    padding: 0.75rem 1rem 0.75rem 2rem;
+    border: 1px solid #f5c2c7;
+    border-radius: 8px;
+    background: #fde8e8;
+    color: #9b1c1c;
+}
+
+.panel,
+.party {
+    margin-top: 1.5rem;
+    padding: 1.25rem;
+    border: 1px solid #d9e2ec;
+    border-radius: 10px;
+    background: #ffffff;
+}
+
+.panel > h2,
+.party > h2 {
+    margin-top: 0;
+}
+
+.picker-toolbar {
+    display: flex;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+}
+
+.picker-toolbar input {
+    flex: 1;
+}
+
+.picker-list {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0 0 1rem;
+    padding: 0;
+    list-style: none;
+}
+
+.picker-list button {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+    padding: 0.65rem 0.75rem;
+    border: 1px solid #d9e2ec;
+    border-radius: 8px;
+    background: #ffffff;
+    cursor: pointer;
+    text-align: left;
+}
+
+.picker-list button:hover {
+    border-color: #94a3b8;
+    background: #f8fafc;
+}
+
+.selection-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid #bcccdc;
+    border-radius: 8px;
+    background: #f8fafc;
+}
+
+.checkbox {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 1.5rem 0;
+    font-weight: 600;
+}
+
+.table {
+    width: 100%;
+    border: 1px solid #d9e2ec;
+    border-collapse: collapse;
+    background: #ffffff;
+}
+
+.table th,
+.table td {
+    padding: 0.65rem 0.75rem;
+    border-bottom: 1px solid #e4e7eb;
+    text-align: left;
+}
+
+.table th {
+    background: #f0f4f8;
+}
+
+.event-row {
+    display: grid;
+    grid-template-columns: 16rem 1fr auto;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+}
+
+.summary dl {
+    display: grid;
+    grid-template-columns: 10rem 1fr;
+    gap: 0.35rem 1rem;
+}
+
+.summary dt {
+    color: #52606d;
+    font-weight: 600;
+}
+
+.summary dd {
+    margin: 0;
+}
+
+@media (max-width: 700px) {
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .event-row {
+        grid-template-columns: 1fr;
+    }
+
+    .picker-toolbar {
+        flex-direction: column;
+    }
+}

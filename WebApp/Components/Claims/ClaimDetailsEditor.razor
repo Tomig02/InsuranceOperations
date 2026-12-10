@@ -1,0 +1,36 @@
+<div class="form-grid">
+    <label class="field">
+        <span>Insurance number</span>
+        <InputText @bind-Value="Claim.InsuranceNumber" />
+    </label>
+
+    <label class="field">
+        <span>Claim number (optional)</span>
+        <InputText @bind-Value="Claim.ClaimNumber" />
+    </label>
+
+    <label class="field">
+        <span>Claim date</span>
+        <InputDate TValue="DateOnly" @bind-Value="Claim.Date" />
+    </label>
+
+    <label class="field">
+        <span>Main road</span>
+        <InputText @bind-Value="Claim.MainRoad" />
+    </label>
+
+    <label class="field full">
+        <span>Reference roads</span>
+        <InputText @bind-Value="Claim.ReferenceRoads" />
+    </label>
+
+    <label class="field full">
+        <span>Description</span>
+        <InputTextArea @bind-Value="Claim.Description" rows="4" />
+    </label>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public Claim Claim { get; set; } = default!;
+}

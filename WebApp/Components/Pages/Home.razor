@@ -1,7 +1,105 @@
 ﻿@page "/"
+@inject ClaimWorkflow Workflow
+@inject InsuranceStore Store
+@inject NavigationManager Navigation
 
-<PageTitle>Home</PageTitle>
+<PageTitle>Insurance claims</PageTitle>
 
-<h1>Hello, world!</h1>
+<div class="page-heading">
+    <div>
+        <h1>Insurance claims</h1>
+        <p class="muted">Create a claim or continue an existing draft.</p>
+    </div>
 
-Welcome to your new app.
+    <button type="button" class="primary" @onclick="NewClaim">New claim</button>
+</div>
+
+<h2>Drafts</h2>
+
+@if (Drafts.Count == 0)
+{
+    <p class="muted">No drafts yet.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Insured</th>
+                <th>Updated</th>
+                <th></th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var draft in Drafts)
+            {
+                <tr>
+                    <td>@DescribeClient(draft)</td>
+                    <td>@draft.UpdatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                    <td><a href="/claims/@draft.Id">Continue</a></td>
+                    <td><button type="button" class="secondary" @onclick="() => { DiscardDraft(draft); }">Delete draft</button></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<h2>Submitted claims</h2>
+
+@if (Submitted.Count == 0)
+{
+    <p class="muted">No submitted claims yet.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Claim number</th>
+                <th>Insured</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var claim in Submitted)
+            {
+                <tr>
+                    <td>@claim.ClaimNumber</td>
+                    <td>@DescribeClient(claim)</td>
+                    <td>@claim.Status</td>
+                    <td><a href="/claims/@claim.Id">View</a></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private IReadOnlyList<Claim> Drafts => Workflow.GetDrafts();
+
+    private IReadOnlyList<Claim> Submitted =>
+        Store.Claims.All
+            .Where(claim => claim.Status != ClaimStatus.Draft)
+            .OrderByDescending(claim => claim.UpdatedAt)
+            .ToList();
+
+    private void NewClaim()
+    {
+        var draft = Workflow.StartDraft();
+        Navigation.NavigateTo($"/claims/{draft.Id}");
+    }
+
+    private static string DescribeClient(Claim claim)
+    {
+        return claim.InsuredClient is null
+            ? "No insured selected"
+            : $"{claim.InsuredClient.Name} {claim.InsuredClient.Surname}";
+    }
+
+	private void DiscardDraft(Claim draft)
+	{
+		Workflow.DiscardDraft(draft.Id);
+	}
+}

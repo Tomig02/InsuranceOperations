@@ -1,0 +1,63 @@
+@implements IDisposable
+@inject ModalService Modals
+
+@if (Modals.Current is ModalType type)
+{
+    <div class="modal-backdrop" @onclick="Modals.Cancel">
+        <div class="modal-panel"
+             role="dialog"
+             aria-modal="true"
+             @onclick:stopPropagation="true">
+
+            <button type="button"
+                    class="modal-close"
+                    aria-label="Close"
+                    @onclick="Modals.Cancel">×</button>
+
+            @switch (type)
+            {
+                case ModalType.ClientCreation:
+                    <ClientForm OnSaved="OnClientSaved"
+                                OnCancel="Modals.Cancel" />
+                    break;
+
+                case ModalType.PolicyCreation when Modals.PolicyClient is Client client:
+                    <PolicyForm Client="client"
+                                OnSaved="OnPolicySaved"
+                                OnCancel="Modals.Cancel" />
+                    break;
+
+                default:
+                    <p>Unknown modal type.</p>
+                    break;
+            }
+        </div>
+    </div>
+}
+
+@code {
+    protected override void OnInitialized()
+    {
+        Modals.Changed += OnChanged;
+    }
+
+    private void OnChanged()
+    {
+        InvokeAsync(StateHasChanged);
+    }
+
+    private void OnClientSaved(Client client)
+    {
+        Modals.Saved(client.Id);
+    }
+
+    private void OnPolicySaved(Policy policy)
+    {
+        Modals.Saved(policy.Id);
+    }
+
+    public void Dispose()
+    {
+        Modals.Changed -= OnChanged;
+    }
+}

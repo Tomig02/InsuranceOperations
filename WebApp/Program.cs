@@ -1,4 +1,5 @@
 using WebApp.Components;
+using WebApp.Components.Shared.Modal;
 using WebApp.services;
 using WebApp.Services;
 
@@ -11,6 +12,7 @@ builder.Services.AddRazorComponents()
 
 builder.Services.AddSingleton<InsuranceStore>();
 builder.Services.AddSingleton<ClaimWorkflow>();
+builder.Services.AddScoped<ModalService>();
 var app = builder.Build();
 
 #if DEBUG

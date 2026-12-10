@@ -1,0 +1,85 @@
+<section class="summary">
+    <h2>Claim @Claim.ClaimNumber</h2>
+
+    <dl>
+        <dt>Status</dt>
+        <dd>@Claim.Status</dd>
+
+        <dt>Insurance number</dt>
+        <dd>@Claim.InsuranceNumber</dd>
+
+        <dt>Date</dt>
+        <dd>@Claim.Date.ToString("yyyy-MM-dd")</dd>
+
+        <dt>Main road</dt>
+        <dd>@Claim.MainRoad</dd>
+
+        <dt>Reference roads</dt>
+        <dd>@(string.IsNullOrWhiteSpace(Claim.ReferenceRoads) ? "—" : Claim.ReferenceRoads)</dd>
+
+        <dt>Description</dt>
+        <dd>@Claim.Description</dd>
+    </dl>
+
+    <h3>Insured</h3>
+    @if (Claim.InsuredClient is not null && Claim.InsuredPolicy is not null)
+    {
+        <dl>
+            <dt>Client</dt>
+            <dd>@Claim.InsuredClient.Name @Claim.InsuredClient.Surname (@Claim.InsuredClient.GovernmentId)</dd>
+
+            <dt>Policy</dt>
+            <dd>@Claim.InsuredPolicy.PolicyNumber · @Claim.InsuredPolicy.Company · @Claim.InsuredPolicy.Coverage</dd>
+
+            <dt>Vehicle</dt>
+            <dd>
+                @Claim.InsuredPolicy.InsuredVehicle.LicensePlate ·
+                @Claim.InsuredPolicy.InsuredVehicle.Brand @Claim.InsuredPolicy.InsuredVehicle.Model
+                (@Claim.InsuredPolicy.InsuredVehicle.Year)
+            </dd>
+        </dl>
+    }
+
+    <h3>Third party</h3>
+    @if (Claim.ThirdPartyClient is not null || Claim.ThirdPartyPolicy is not null)
+    {
+        <dl>
+            <dt>Client</dt>
+            <dd>@(Claim.ThirdPartyClient is null ? "—" : $"{Claim.ThirdPartyClient.Name} {Claim.ThirdPartyClient.Surname} ({Claim.ThirdPartyClient.GovernmentId})")</dd>
+
+            <dt>Policy</dt>
+            <dd>@(Claim.ThirdPartyPolicy is null ? "—" : $"{Claim.ThirdPartyPolicy.PolicyNumber} · {Claim.ThirdPartyPolicy.Company} · {Claim.ThirdPartyPolicy.Coverage}")</dd>
+
+            <dt>Vehicle</dt>
+            <dd>
+                @(Claim.ThirdPartyPolicy is null
+                    ? "—"
+                    : $"{Claim.ThirdPartyPolicy.InsuredVehicle.LicensePlate} · {Claim.ThirdPartyPolicy.InsuredVehicle.Brand} {Claim.ThirdPartyPolicy.InsuredVehicle.Model} ({Claim.ThirdPartyPolicy.InsuredVehicle.Year})")
+            </dd>
+        </dl>
+    }
+    else
+    {
+        <p class="muted">None.</p>
+    }
+
+    <h3>Events</h3>
+    @if (Claim.Events.Count == 0)
+    {
+        <p class="muted">None.</p>
+    }
+    else
+    {
+        <ul>
+            @foreach (var claimEvent in Claim.Events)
+            {
+                <li>@claimEvent.Date.ToString("yyyy-MM-dd HH:mm") — @claimEvent.Description</li>
+            }
+        </ul>
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired]
+    public Claim Claim { get; set; } = default!;
+}

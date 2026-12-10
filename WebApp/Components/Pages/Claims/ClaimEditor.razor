@@ -1,0 +1,248 @@
+@page "/claims/{ClaimId:guid}"
+@inject InsuranceStore Store
+@inject ClaimWorkflow Workflow
+@inject ModalService Modals
+@inject NavigationManager NavigationManager
+
+<PageTitle>Claim draft</PageTitle>
+
+@if (_claim is null)
+{
+    <h1>Claim not found</h1>
+    <p class="muted">This claim does not exist in the current session.</p>
+    <a href="/">Back to dashboard</a>
+}
+else if (_claim is Claim claim && claim.Status == ClaimStatus.Draft)
+{
+    <h1>Claim draft</h1>
+
+    <ErrorList Errors="_errors" />
+
+    <EditForm Model="claim" OnSubmit="SubmitAsync" FormName="claim-editor">
+        <PartyEditor Title="Insured"
+                     Client="claim.InsuredClient"
+                     Policy="claim.InsuredPolicy"
+                     ClientChanged="client => SetClientAsync(PartySlot.Insured, client)"
+                     PolicyChanged="policy => SetPolicyAsync(PartySlot.Insured, policy)"
+                     OnCreateClient="() => CreateClientAsync(PartySlot.Insured)"
+                     OnCreatePolicy="() => CreatePolicyAsync(PartySlot.Insured)" />
+
+        <label class="checkbox">
+            <input type="checkbox"
+                   checked="@_includeThirdParty"
+                   @onchange="ToggleThirdParty" />
+            Include third party
+        </label>
+
+        @if (_includeThirdParty)
+        {
+            <PartyEditor Title="Third party"
+                         Client="claim.ThirdPartyClient"
+                         Policy="claim.ThirdPartyPolicy"
+                         ClientChanged="client => SetClientAsync(PartySlot.ThirdParty, client)"
+                         PolicyChanged="policy => SetPolicyAsync(PartySlot.ThirdParty, policy)"
+                         OnCreateClient="() => CreateClientAsync(PartySlot.ThirdParty)"
+                         OnCreatePolicy="() => CreatePolicyAsync(PartySlot.ThirdParty)" />
+        }
+
+        <section class="panel">
+            <h2>Incident</h2>
+            <ClaimDetailsEditor Claim="claim" />
+        </section>
+
+        <section class="panel">
+            <ClaimEventsEditor Claim="claim" />
+        </section>
+
+        <div class="actions">
+            <button type="button" class="secondary" @onclick="DiscardDraft">Delete draft</button>
+            <button type="submit" class="primary">Submit claim</button>
+        </div>
+    </EditForm>
+}
+else if (_claim is Claim submitted)
+{
+    <ClaimSummary Claim="submitted" />
+    <p><a href="/">Back to dashboard</a></p>
+}
+
+@code {
+    [Parameter]
+    public Guid ClaimId { get; set; }
+
+    private Claim? _claim;
+    private bool _includeThirdParty;
+    private IReadOnlyList<string> _errors = [];
+
+    protected override void OnParametersSet()
+    {
+        _claim = Store.Claims.Get(ClaimId);
+        _includeThirdParty =
+            _claim?.ThirdPartyClient is not null ||
+            _claim?.ThirdPartyPolicy is not null;
+    }
+
+    private Task SetClientAsync(PartySlot slot, Client? client)
+    {
+        if (_claim is null)
+        {
+            return Task.CompletedTask;
+        }
+
+        if (slot == PartySlot.Insured)
+        {
+            _claim.InsuredClient = client;
+            _claim.InsuredPolicy = null;
+        }
+        else
+        {
+            _claim.ThirdPartyClient = client;
+            _claim.ThirdPartyPolicy = null;
+
+            if (client is null)
+            {
+                _includeThirdParty = false;
+            }
+        }
+
+        SaveDraft();
+        return Task.CompletedTask;
+    }
+
+    private Task SetPolicyAsync(PartySlot slot, Policy? policy)
+    {
+        if (_claim is null)
+        {
+            return Task.CompletedTask;
+        }
+
+        if (slot == PartySlot.Insured)
+        {
+            _claim.InsuredPolicy = policy;
+        }
+        else
+        {
+            _claim.ThirdPartyPolicy = policy;
+        }
+
+        SaveDraft();
+        return Task.CompletedTask;
+    }
+
+    private async Task CreateClientAsync(PartySlot slot)
+    {
+        var result = await Modals.ShowClientCreationAsync();
+
+        if (!result.Confirmed || result.EntityId is not Guid id)
+        {
+            return;
+        }
+
+        var client = Store.Clients.Get(id);
+        if (client is null)
+        {
+            _errors = [$"Client {id} was not found."];
+            return;
+        }
+
+        await SetClientAsync(slot, client);
+
+        // A newly created client has no policies yet, so continue into policy creation.
+        if (Store.GetPolicies(client.Id).Count == 0)
+        {
+            await CreatePolicyAsync(slot);
+        }
+    }
+
+    private async Task CreatePolicyAsync(PartySlot slot)
+    {
+        var client = slot == PartySlot.Insured
+            ? _claim?.InsuredClient
+            : _claim?.ThirdPartyClient;
+
+        if (client is null)
+        {
+            _errors = ["Select a client before creating a policy."];
+            return;
+        }
+
+        var result = await Modals.ShowPolicyCreationAsync(client);
+
+        if (!result.Confirmed || result.EntityId is not Guid id)
+        {
+            return;
+        }
+
+        var policy = Store.Policies.Get(id);
+        if (policy is null)
+        {
+            _errors = [$"Policy {id} was not found."];
+            return;
+        }
+
+        await SetPolicyAsync(slot, policy);
+    }
+
+    private void ToggleThirdParty(ChangeEventArgs args)
+    {
+        _includeThirdParty = args.Value is bool value && value;
+
+        if (!_includeThirdParty && _claim is not null)
+        {
+            _claim.ThirdPartyClient = null;
+            _claim.ThirdPartyPolicy = null;
+            SaveDraft();
+        }
+    }
+
+    private void SaveDraft()
+    {
+        if (_claim is null)
+        {
+            return;
+        }
+
+        Normalize(_claim);
+        Workflow.SaveDraft(_claim);
+    }
+
+    private void DiscardDraft()
+    {
+        if (_claim is null)
+        {
+            return;
+        }
+
+        Normalize(_claim);
+        Workflow.DiscardDraft(_claim.Id);
+        NavigationManager.NavigateTo("/");
+    }
+
+    private async Task SubmitAsync(EditContext context)
+    {
+        if (_claim is null)
+        {
+            return;
+        }
+
+        Normalize(_claim);
+        Workflow.SaveDraft(_claim);
+
+        var result = await Workflow.CommitAsync(_claim.Id);
+        _errors = result.Errors;
+    }
+
+    private static void Normalize(Claim claim)
+    {
+        claim.InsuranceNumber = claim.InsuranceNumber.Trim();
+        claim.ClaimNumber = claim.ClaimNumber.Trim();
+        claim.MainRoad = claim.MainRoad.Trim();
+        claim.ReferenceRoads = claim.ReferenceRoads.Trim();
+        claim.Description = claim.Description.Trim();
+
+        foreach (var claimEvent in claim.Events)
+        {
+            claimEvent.Description = claimEvent.Description.Trim();
+        }
+    }
+}

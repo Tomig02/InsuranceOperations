@@ -1,9 +1,18 @@
 ﻿@inherits LayoutComponentBase
 
-@Body
+<nav>
+	<a class="brand" href="/">Insurance</a>
+	<a href="/">Claims</a>
+</nav>
+
+<main class="app-content">
+	@Body
+</main>
+
+<ModalHost />
 
 <div id="blazor-error-ui" data-nosnippet>
-    An unhandled error has occurred.
-    <a href="." class="reload">Reload</a>
-    <span class="dismiss">🗙</span>
+	An unhandled error has occurred.
+	<a href="." class="reload">Reload</a>
+	<span class="dismiss">🗙</span>
 </div>

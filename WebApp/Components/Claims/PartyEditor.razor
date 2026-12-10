@@ -1,0 +1,40 @@
+<section class="party">
+    <h2>@Title</h2>
+
+    <ClientPicker Selected="Client"
+                  SelectedChanged="ClientChanged"
+                  OnCreateRequested="OnCreateClient" />
+
+    @if (Client is not null)
+    {
+        <h3>Policy</h3>
+
+        <PolicyPicker Client="Client"
+                      Selected="Policy"
+                      SelectedChanged="PolicyChanged"
+                      OnCreateRequested="OnCreatePolicy" />
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = string.Empty;
+
+    [Parameter]
+    public Client? Client { get; set; }
+
+    [Parameter]
+    public Policy? Policy { get; set; }
+
+    [Parameter, EditorRequired]
+    public EventCallback<Client?> ClientChanged { get; set; }
+
+    [Parameter, EditorRequired]
+    public EventCallback<Policy?> PolicyChanged { get; set; }
+
+    [Parameter, EditorRequired]
+    public EventCallback OnCreateClient { get; set; }
+
+    [Parameter, EditorRequired]
+    public EventCallback OnCreatePolicy { get; set; }
+}

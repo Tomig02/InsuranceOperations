@@ -1,0 +1,37 @@
+<h2>Events</h2>
+
+@if (Claim.Events.Count == 0)
+{
+    <p class="muted">No events added yet.</p>
+}
+
+@foreach (var claimEvent in Claim.Events)
+{
+    <div class="event-row" @key="claimEvent">
+        <input type="datetime-local"
+               @bind="claimEvent.Date"
+               @bind:format="yyyy-MM-ddTHH:mm" />
+
+        <input @bind="claimEvent.Description" placeholder="What happened?" />
+
+        <button type="button"
+                class="link danger"
+                @onclick="() => Claim.Events.Remove(claimEvent)">
+            Remove
+        </button>
+    </div>
+}
+
+<button type="button" class="secondary" @onclick="AddEvent">
+    Add event
+</button>
+
+@code {
+    [Parameter, EditorRequired]
+    public Claim Claim { get; set; } = default!;
+
+    private void AddEvent()
+    {
+        Claim.Events.Add(new ClaimEvent());
+    }
+}

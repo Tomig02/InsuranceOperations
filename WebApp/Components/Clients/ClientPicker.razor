@@ -1,0 +1,86 @@
+@inject InsuranceStore Store
+
+@if (Selected is not null)
+{
+    <div class="selection-card">
+        <div>
+            <strong>@Selected.Name @Selected.Surname</strong>
+            <div class="muted">@Selected.GovernmentId</div>
+            <div class="muted">@Selected.Email · @Selected.PhoneNumber</div>
+        </div>
+
+        <button type="button" class="link" @onclick="Change">Change</button>
+    </div>
+}
+else
+{
+    <div class="picker-toolbar">
+        <input @bind="_search"
+               @bind:event="oninput"
+               placeholder="Search by name or government ID" />
+
+        <button type="button" class="secondary" @onclick="RequestCreate">
+            New
+        </button>
+    </div>
+
+    @if (Results.Count == 0 && _search.Length > 4)
+    {
+        <p class="muted">No matching clients. Create a new client instead.</p>
+    }
+	else if (_search.Length <= 4)
+	{
+		<p class="muted">Please enter at least 5 characters to search.</p>
+	}
+    else
+    {
+        <ul class="picker-list">
+            @foreach (var client in Results)
+            {
+                <li>
+                    <button type="button" @onclick="() => Select(client)">
+                        <strong>@client.Name @client.Surname</strong>
+                        <span class="muted">@client.GovernmentId · @client.Email</span>
+                    </button>
+                </li>
+            }
+        </ul>
+    }
+}
+
+@code {
+    [Parameter]
+    public Client? Selected { get; set; }
+
+    [Parameter, EditorRequired]
+    public EventCallback<Client?> SelectedChanged { get; set; }
+
+    [Parameter, EditorRequired]
+    public EventCallback OnCreateRequested { get; set; }
+
+    private string _search = string.Empty;
+
+    private IReadOnlyList<Client> Results{
+        get
+        {
+            if (string.IsNullOrWhiteSpace(_search) || _search.Length <= 4)
+				return Array.Empty<Client>();
+
+            return Store.SearchClients(_search).Take(5).ToList();
+        }
+    }
+    private Task Select(Client client)
+    {
+        return SelectedChanged.InvokeAsync(client);
+    }
+
+    private Task Change()
+    {
+        return SelectedChanged.InvokeAsync(null);
+    }
+
+    private Task RequestCreate()
+    {
+        return OnCreateRequested.InvokeAsync();
+    }
+}

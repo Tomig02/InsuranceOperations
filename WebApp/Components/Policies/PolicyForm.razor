@@ -1,0 +1,118 @@
+@inject InsuranceStore Store
+
+<h2>New policy</h2>
+<p class="muted">For @Client.Name @Client.Surname</p>
+
+<EditForm Model="_policy" OnSubmit="SaveAsync" FormName="policy-form">
+    <div class="form-grid">
+        <label class="field">
+            <span>Policy number</span>
+            <InputText @bind-Value="_policy.PolicyNumber" />
+        </label>
+
+        <label class="field">
+            <span>Company</span>
+            <InputText @bind-Value="_policy.Company" />
+        </label>
+
+        <label class="field">
+            <span>Coverage</span>
+            <InputText @bind-Value="_policy.Coverage" />
+        </label>
+
+        <label class="field">
+            <span>License plate</span>
+            <InputText @bind-Value="_policy.InsuredVehicle.LicensePlate" />
+        </label>
+
+        <label class="field">
+            <span>Vehicle brand</span>
+            <InputText @bind-Value="_policy.InsuredVehicle.Brand" />
+        </label>
+
+        <label class="field">
+            <span>Vehicle model</span>
+            <InputText @bind-Value="_policy.InsuredVehicle.Model" />
+        </label>
+
+        <label class="field">
+            <span>Vehicle year</span>
+            <InputText @bind-Value="_policy.InsuredVehicle.Year" />
+        </label>
+    </div>
+
+    <ErrorList Errors="_errors" />
+
+    <div class="actions">
+        <button type="button" class="secondary" @onclick="Cancel">Cancel</button>
+        <button type="submit" class="primary">Save policy</button>
+    </div>
+</EditForm>
+
+@code {
+    [Parameter, EditorRequired]
+    public Client Client { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public EventCallback<Policy> OnSaved { get; set; }
+
+    [Parameter, EditorRequired]
+    public EventCallback OnCancel { get; set; }
+
+    private readonly Policy _policy = new();
+    private readonly List<string> _errors = [];
+
+    private async Task SaveAsync(EditContext context)
+    {
+        _errors.Clear();
+
+        Trim();
+
+        Require(_policy.PolicyNumber, "Policy number");
+        Require(_policy.Company, "Company");
+        Require(_policy.Coverage, "Coverage");
+        Require(_policy.InsuredVehicle.LicensePlate, "License plate");
+        Require(_policy.InsuredVehicle.Brand, "Vehicle brand");
+        Require(_policy.InsuredVehicle.Model, "Vehicle model");
+        Require(_policy.InsuredVehicle.Year, "Vehicle year");
+
+        if (!string.IsNullOrWhiteSpace(_policy.PolicyNumber) &&
+            Store.FindPolicyByNumber(_policy.PolicyNumber) is Policy existing)
+        {
+            _errors.Add(
+                $"A policy with number '{_policy.PolicyNumber}' already exists.");
+        }
+
+        if (_errors.Count > 0)
+        {
+            return;
+        }
+
+        var saved = Store.SavePolicy(Client, _policy);
+        await OnSaved.InvokeAsync(saved);
+    }
+
+    private Task Cancel()
+    {
+        return OnCancel.InvokeAsync();
+    }
+
+    private void Trim()
+    {
+        _policy.PolicyNumber = _policy.PolicyNumber.Trim();
+        _policy.Company = _policy.Company.Trim();
+        _policy.Coverage = _policy.Coverage.Trim();
+        _policy.InsuredVehicle.LicensePlate = _policy.InsuredVehicle.LicensePlate.Trim();
+        _policy.InsuredVehicle.Brand = _policy.InsuredVehicle.Brand.Trim();
+        _policy.InsuredVehicle.Model = _policy.InsuredVehicle.Model.Trim();
+        _policy.InsuredVehicle.Year = _policy.InsuredVehicle.Year.Trim();
+    }
+
+    private void Require(string? value, string label)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            _errors.Add($"{label} is required.");
+        }
+    }
+}

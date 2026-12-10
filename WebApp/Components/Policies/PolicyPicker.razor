@@ -1,0 +1,77 @@
+@inject InsuranceStore Store
+
+@if (Selected is not null)
+{
+    <div class="selection-card">
+        <div>
+            <strong>@Selected.PolicyNumber</strong>
+            <div class="muted">@Selected.Company · @Selected.Coverage</div>
+            <div class="muted">
+                @Selected.InsuredVehicle.LicensePlate ·
+                @Selected.InsuredVehicle.Brand @Selected.InsuredVehicle.Model
+                (@Selected.InsuredVehicle.Year)
+            </div>
+        </div>
+
+        <button type="button" class="link" @onclick="Change">Change</button>
+    </div>
+}
+else
+{
+    @if (Policies.Count == 0)
+    {
+        <p class="muted">This client has no policies yet.</p>
+    }
+    else
+    {
+        <ul class="picker-list">
+            @foreach (var policy in Policies)
+            {
+                <li>
+                    <button type="button" @onclick="() => Select(policy)">
+                        <strong>@policy.PolicyNumber</strong>
+                        <span class="muted">
+                            @policy.Company · @policy.Coverage ·
+                            @policy.InsuredVehicle.LicensePlate
+                        </span>
+                    </button>
+                </li>
+            }
+        </ul>
+    }
+
+    <button type="button" class="secondary" @onclick="RequestCreate">
+        New policy
+    </button>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public Client Client { get; set; } = default!;
+
+    [Parameter]
+    public Policy? Selected { get; set; }
+
+    [Parameter, EditorRequired]
+    public EventCallback<Policy?> SelectedChanged { get; set; }
+
+    [Parameter, EditorRequired]
+    public EventCallback OnCreateRequested { get; set; }
+
+    private IReadOnlyList<Policy> Policies => Store.GetPolicies(Client.Id);
+
+    private Task Select(Policy policy)
+    {
+        return SelectedChanged.InvokeAsync(policy);
+    }
+
+    private Task Change()
+    {
+        return SelectedChanged.InvokeAsync(null);
+    }
+
+    private Task RequestCreate()
+    {
+        return OnCreateRequested.InvokeAsync();
+    }
+}

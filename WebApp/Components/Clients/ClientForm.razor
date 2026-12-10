@@ -1,0 +1,115 @@
+@inject InsuranceStore Store
+
+<h2>New client</h2>
+
+<EditForm Model="_client" OnSubmit="SaveAsync" FormName="client-form">
+    <div class="form-grid">
+        <label class="field">
+            <span>Government ID</span>
+            <InputText @bind-Value="_client.GovernmentId" />
+        </label>
+
+        <label class="field">
+            <span>Surname</span>
+            <InputText @bind-Value="_client.Surname" />
+        </label>
+
+        <label class="field">
+            <span>Name</span>
+            <InputText @bind-Value="_client.Name" />
+        </label>
+
+        <label class="field">
+            <span>Email</span>
+            <InputText @bind-Value="_client.Email" />
+        </label>
+
+        <label class="field">
+            <span>Phone number</span>
+            <InputText @bind-Value="_client.PhoneNumber" />
+        </label>
+    </div>
+
+    <ErrorList Errors="_errors" />
+
+    <div class="actions">
+        @if (_duplicate is not null)
+        {
+            <button type="button" class="secondary" @onclick="UseExisting">
+                Use existing client
+            </button>
+        }
+
+        <button type="button" class="secondary" @onclick="Cancel">Cancel</button>
+        <button type="submit" class="primary">Save client</button>
+    </div>
+</EditForm>
+
+@code {
+    [Parameter, EditorRequired]
+    public EventCallback<Client> OnSaved { get; set; }
+
+    [Parameter, EditorRequired]
+    public EventCallback OnCancel { get; set; }
+
+    private readonly Client _client = new();
+    private readonly List<string> _errors = [];
+    private Client? _duplicate;
+
+    private async Task SaveAsync(EditContext context)
+    {
+        _errors.Clear();
+        _duplicate = null;
+
+        Trim();
+
+        Require(_client.GovernmentId, "Government ID");
+        Require(_client.Surname, "Surname");
+        Require(_client.Name, "Name");
+        Require(_client.Email, "Email");
+        Require(_client.PhoneNumber, "Phone number");
+
+        if (!string.IsNullOrWhiteSpace(_client.GovernmentId) &&
+            Store.FindClientByGovernmentId(_client.GovernmentId) is Client existing)
+        {
+            _duplicate = existing;
+            _errors.Add(
+                $"A client with government ID '{_client.GovernmentId}' already exists.");
+        }
+
+        if (_errors.Count > 0)
+        {
+            return;
+        }
+
+        var saved = Store.SaveClient(_client);
+        await OnSaved.InvokeAsync(saved);
+    }
+
+    private Task UseExisting()
+    {
+        return OnSaved.InvokeAsync(_duplicate!);
+    }
+
+    private Task Cancel()
+    {
+        return OnCancel.InvokeAsync();
+    }
+
+    private void Trim()
+    {
+        _client.GovernmentId = _client.GovernmentId.Trim();
+        _client.Surname = _client.Surname.Trim();
+        _client.Name = _client.Name.Trim();
+        _client.Email = _client.Email.Trim();
+        _client.PhoneNumber = _client.PhoneNumber.Trim();
+    }
+
+    private void Require(string? value, string label)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            _errors.Add($"{label} is required.");
+        }
+    }
+}
